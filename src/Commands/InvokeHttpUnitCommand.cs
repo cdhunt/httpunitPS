@@ -238,6 +238,13 @@ namespace HttpUnitPS.Commands
                 ErrorCategory.InvalidData, plan));
         }
 
+        /// <summary>Adds the Host note property that Test-SSLCertificate uses in its messages.</summary>
+        private static void AddHost(X509Certificate2 certificate, string host)
+        {
+            var properties = PSObject.AsPSObject(certificate).Properties;
+            if (properties["Host"] == null) { properties.Add(new PSNoteProperty("Host", host)); }
+        }
+
         private void Run(List<TestCase> cases, bool writeErrors)
         {
             using (var cancel = CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token))
@@ -251,7 +258,7 @@ namespace HttpUnitPS.Commands
                         var result = tasks[i].GetAwaiter().GetResult();
                         if (result.ServerCertificate != null)
                         {
-                            CertificateClient.WithHost(result.ServerCertificate, cases[i].URL.DnsSafeHost);
+                            AddHost(result.ServerCertificate, cases[i].URL.DnsSafeHost);
                         }
                         WriteObject(result);
                         if (writeErrors && result.Result != null) { WriteError(result.Result); }

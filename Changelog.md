@@ -2,7 +2,8 @@
 
 ## v2.0.0
 
-- The module is now a compiled C# module. Commands, aliases and existing parameters are unchanged.
+- The module is now a compiled C# module. Existing parameters and aliases are unchanged.
+- Change: `Get-SSLCertificate`, `Test-SSLCertificate` and `Show-SSLCertificateUI` come from the [PoshSSL](https://github.com/cdhunt/PoshSSL) module, which is installed and loaded with this one.
 - Feature: Regular expression checks with `-Regex` or the `regex` plan key.
 - Feature: Expand address shorthand with an `IPs` table in the config file or `-IPMap`.
 - Feature: Select tests with `-IPFilter`, `-No10` and `-Protocol`.
@@ -19,8 +20,7 @@
 - Fix: The Host header includes a non-default port.
 - Fix: Content headers such as `Content-Type` can be checked.
 - Fix: JSON config files.
-- Requires Import-ConfigData 0.2.1.1 or later.
-- Fix: `Test-SSLCertificate` uses the port in a URL.
+- Requires Import-ConfigData 0.2.1.1 and PoshSSL 0.2.0 or later.
 
 ## v1.0.0
 

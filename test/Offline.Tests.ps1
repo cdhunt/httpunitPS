@@ -53,6 +53,12 @@ BeforeAll {
     }
 }
 
+Describe 'Module' {
+    It 'Loads <_> from PoshSSL' -ForEach 'Get-SSLCertificate', 'Test-SSLCertificate', 'Show-SSLCertificateUI' {
+        (Get-Command $_).Source | Should -Be 'PoshSSL'
+    }
+}
+
 Describe 'Invoke-HttpUnit offline' {
     Context 'Checks' {
         It 'Matches text' {

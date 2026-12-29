@@ -96,13 +96,13 @@ This tests `10.0.0.16`, `10.0.0.80`, `10.0.0.17` and `10.0.0.81`. Use `-IPMap` t
 
 `./build.ps1 build` needs the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 test` runs the tests.
 
-### Test-SSLCertificate
+### SSL certificates
 
-The SSLCertificate commands may be moved to a separate module in the future.
+The SSLCertificate commands are now in the [PoshSSL](https://github.com/cdhunt/PoshSSL) module, which is installed and loaded with this one.
 
-- [Get-SSLCertificate](docs/Get-SSLCertificate.md) _Get the SSL Certificate for given host._
-- [Show-SSLCertificateUI](docs/Show-SSLCertificateUI.md) _Displays a dialog box with detailed information about the specified x509 certificate._
-- [Test-SSLCertificate](docs/Test-SSLCertificate.md) _Test the validitiy of a given certificate._
+- [Get-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Get-SSLCertificate.md) _Get the SSL Certificate for given host._
+- [Show-SSLCertificateUI](https://github.com/cdhunt/PoshSSL/blob/main/docs/Show-SSLCertificateUI.md) _Displays a dialog box with detailed information about the specified x509 certificate._
+- [Test-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Test-SSLCertificate.md) _Test the validitiy of a given certificate._
 
 ```powershell
 PS > Get-SSLCertificate expired.badssl.com | Test-SSLCertificate -ErrorVariable validation

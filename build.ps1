@@ -64,8 +64,11 @@ $manifest = @{
     RootModule           = "$module.dll"
     Tags                 = @('test-automation')
     IconUri              = 'https://raw.githubusercontent.com/cdhunt/httpunitPS/main/httpunitps_small.png'
-    RequiredModules      = @( @{ModuleName = 'Import-ConfigData'; ModuleVersion = '0.2.1.1' } )
-    CmdletsToExport      = @('Get-SSLCertificate', 'Invoke-HttpUnit', 'Show-SSLCertificateUI', 'Test-SSLCertificate')
+    RequiredModules      = @(
+        @{ModuleName = 'Import-ConfigData'; ModuleVersion = '0.2.1.1' }
+        @{ModuleName = 'PoshSSL'; ModuleVersion = '0.2.0' }
+    )
+    CmdletsToExport      = @('Invoke-HttpUnit')
     VariablesToExport    = @()
     AliasesToExport      = @('httpunit', 'Test-Http', 'ihu')
     FormatsToProcess     = 'httpunitPS.format.ps1xml'
@@ -84,7 +87,7 @@ function Dependencies {
 
     Foreach ($mod in $manifest.RequiredModules) {
         if ($null -eq (Get-Module -Name $mod.ModuleName -ListAvailable | Where-Object { [version]$_.Version -ge [version]$mod.ModuleVersion })) {
-            Install-Module $mod.ModuleName -RequiredVersion $mod.ModuleVersion -Scope CurrentUser -Confirm:$false -Force
+            Install-Module $mod.ModuleName -MinimumVersion $mod.ModuleVersion -Scope CurrentUser -Confirm:$false -Force
         }
     }
 
