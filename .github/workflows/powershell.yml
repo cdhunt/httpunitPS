@@ -129,10 +129,19 @@ jobs:
           path: publish
 
       # Testspace is only for reporting, so it must not stop the tests from running.
-      - uses: testspace-com/setup-testspace@v1
+      # setup-testspace needs unzip, which the Windows runners do not have, so do the same steps here.
+      - name: Install Testspace
         continue-on-error: true
-        with:
-          domain: ${{github.repository_owner}}
+        shell: pwsh
+        env:
+          TESTSPACE_DOMAIN: ${{ github.repository_owner }}.testspace.com
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'testspace.zip'
+          $bin = Join-Path $env:RUNNER_TEMP 'testspace'
+          Invoke-WebRequest https://testspace-client.s3.amazonaws.com/testspace-windows.zip -OutFile $zip
+          Expand-Archive $zip -DestinationPath $bin -Force
+          $bin >> $env:GITHUB_PATH
+          & "$bin/testspace.exe" config url $env:TESTSPACE_DOMAIN
 
       - name: Test
         shell: powershell
