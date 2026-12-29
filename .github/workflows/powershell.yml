@@ -72,10 +72,15 @@ jobs:
     needs: Build
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/powershell:${{ matrix.pwshv }}-ubuntu-22.04
+      # The powershell images stop at 7.5. Each .NET SDK image includes the matching PowerShell.
+      image: mcr.microsoft.com/dotnet/sdk:${{ matrix.sdk }}
     strategy:
       matrix:
-        pwshv: ['7.4']
+        include:
+          - pwshv: '7.6'
+            sdk: '10.0'
+          - pwshv: '7.7'
+            sdk: '11.0'
 
     steps:
       - uses: actions/checkout@v4
