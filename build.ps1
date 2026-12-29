@@ -36,11 +36,14 @@ if ( (Get-Command 'nbgv' -CommandType Application -ErrorAction SilentlyContinue)
 }
 
 $module = 'httpunitPS'
+# The PowerShell Gallery installs the module to a folder with this name. The manifest name must match
+# it exactly, or PowerShell cannot find the module on a case-sensitive file system.
+$galleryName = 'HttpUnitPS'
 $parent = $PSScriptRoot
 $parent = if ([string]::IsNullOrEmpty($parent)) { $pwd.Path } else { $parent }
 $src = Join-Path $parent -ChildPath "src"
 $docs = Join-Path $parent -ChildPath "docs"
-$publish = [System.IO.Path]::Combine($parent, "publish", $module)
+$publish = [System.IO.Path]::Combine($parent, "publish", $galleryName)
 
 Write-Host "src: $src"
 Write-Host "docs: $docs"
@@ -49,7 +52,7 @@ Write-Host "dotnet: $([Environment]::Version)"
 Write-Host "ps: $($PSVersionTable.PSVersion)"
 
 $manifest = @{
-    Path                 = Join-Path -Path $publish -ChildPath "$module.psd1"
+    Path                 = Join-Path -Path $publish -ChildPath "$galleryName.psd1"
     Author               = 'Chris Hunt'
     CompanyName          = 'Chris Hunt'
     Copyright            = '(c) Chris Hunt. All rights reserved.'
