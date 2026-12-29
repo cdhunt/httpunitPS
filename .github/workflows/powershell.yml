@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # avoid shallow clone so nbgv can do its work.
 
@@ -45,10 +45,10 @@ jobs:
         with:
           sarif_file: results.sarif
 
-      - uses: dotnet/nbgv@1801854259a50d987aaa03b99b28cebf49faa779
+      - uses: dotnet/nbgv@705dad19ab067f12f4e9eeaa60812e01edef5d25 # v0.5.2
         id: nbgv
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -57,7 +57,7 @@ jobs:
         run: ./build.ps1 build ${{ steps.nbgv.outputs.VersionMajor }} ${{ steps.nbgv.outputs.VersionMinor }} ${{ steps.nbgv.outputs.BuildNumber }} ${{ steps.nbgv.outputs.VersionRevision }} ${{ steps.nbgv.outputs.PrereleaseVersionNoLeadingHyphen }}
 
       - name: Store build output
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build
           path: |
@@ -83,10 +83,10 @@ jobs:
             sdk: '11.0'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download build output
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build
           path: publish
@@ -118,21 +118,38 @@ jobs:
     needs: Build
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
             fetch-depth: 0
 
       - name: Download build output
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build
           path: publish
 
-      # Testspace is only for reporting, so it must not stop the tests from running.
-      - uses: testspace-com/setup-testspace@v1
-        continue-on-error: true
+      # Installing these from the PowerShell Gallery takes minutes. build.ps1 lists them and installs any
+      # that are missing, so a change to it starts a new cache.
+      - name: Cache required modules
+        uses: actions/cache@v6
         with:
-          domain: ${{github.repository_owner}}
+          path: ~/Documents/WindowsPowerShell/Modules
+          key: ps5-modules-${{ runner.os }}-${{ hashFiles('build.ps1') }}
+
+      # Testspace is only for reporting, so it must not stop the tests from running.
+      # setup-testspace needs unzip, which the Windows runners do not have, so do the same steps here.
+      - name: Install Testspace
+        continue-on-error: true
+        shell: pwsh
+        env:
+          TESTSPACE_DOMAIN: ${{ github.repository_owner }}.testspace.com
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'testspace.zip'
+          $bin = Join-Path $env:RUNNER_TEMP 'testspace'
+          Invoke-WebRequest https://testspace-client.s3.amazonaws.com/testspace-windows.zip -OutFile $zip
+          Expand-Archive $zip -DestinationPath $bin -Force
+          $bin >> $env:GITHUB_PATH
+          & "$bin/testspace.exe" config url $env:TESTSPACE_DOMAIN
 
       - name: Test
         shell: powershell
@@ -154,10 +171,10 @@ jobs:
       image: mcr.microsoft.com/dotnet/sdk:8.0
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download build output
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build
           path: publish
