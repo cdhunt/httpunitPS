@@ -9,18 +9,29 @@ This is not a 100% accurate port of httpunit. The goal of this module is to util
 - `[String]` **Url** _The URL to retrieve._ Mandatory
 - `[String]` **Code** _For http/https, the expected status code, default 200._ 
 - `[String]` **String** _For http/https, a string we expect to find in the result._ 
+- `[String]` **Regex** _For http/https, a regular expression we expect to match the result._ 
 - `[Hashtable]` **Headers** _For http/https, a hashtable to validate the response headers._ 
-- `[TimeSpan]` **Timeout** _A timeout for the test. Default is 3 seconds._ 
+- `[TimeSpan]` **Timeout** _A timeout for the test, as a TimeSpan or a number of seconds. Default is 3 seconds._ 
 - `[X509Certificate]` **Certificate** _For http/https, specifies the client certificate that is used for a secure web request. Enter a variable that contains a certificate._ 
 - `[String]` **Method** _For http/https, the HTTP method to send._ 
-- `[String[]]` **IPAddress** _Provide one or more IPAddresses to target. Pass `'*'` to test all resolved addresses. Default is first resolved address._ 
+- `[String[]]` **IPAddress** _Provide one or more IPAddresses to target. Pass `'*'` to test all resolved addresses. Default is first resolved address. Other values are expanded with IPMap._ 
 - `[Switch]` **Quiet** _Do not output ErrorRecords for failed tests._ 
 
 ### Parameter Set 2
 
-- `[String[]]` **Path** _Specifies a path to a configuration file with a list of tests. Supported types are .toml, .yml, json, and .psd1._ Mandatory, ValueFromPipeline
+- `[String[]]` **Path** _Specifies a path to a configuration file with a list of tests. Supported types are .toml, .yaml, .yml, .json, and .psd1._ Mandatory, ValueFromPipeline
 - `[String[]]` **Tag** _If specified, only runs plans that are tagged with one of the tags specified._ 
+- `[TimeSpan]` **Timeout** _The timeout for plans that do not set their own, as a TimeSpan or a number of seconds. Default is 3 seconds._ 
 - `[Switch]` **Quiet** _Do not output ErrorRecords for failed tests._ 
+
+### Both Parameter Sets
+
+- `[Hashtable]` **IPMap** _A hashtable of address patterns (regular expressions) and their replacements, used to expand IP addresses. Entries replace those with the same key in the IPs table of a configuration file._ 
+- `[String]` **IPFilter** _Only test this IP address. If the value ends with `.`, test addresses that start with it._ 
+- `[Switch]` **No10** _Do not test IP addresses that start with 10._ 
+- `[String[]]` **Protocol** _Only run plans whose URL uses one of these protocols, such as https or tcp._ 
+- `[Int32]` **ThrottleLimit** _The maximum number of tests to run at the same time. Default is 32._ 
+- `[Switch]` **SkipVerify** _Allow testing of untrusted or self-signed certificates._ 
 
 ## Examples
 
@@ -46,6 +57,13 @@ google (142.250.190.132)                  True      True    False   False      F
 redirect (93.184.216.34) InvalidResult    True      False   False   False      False       00:00:00.0953043
 redirect (10.11.22.33)   OperationTimeout False     False   False   False      False       00:00:03.0100917
 redirect (10.99.88.77)   OperationTimeout False     False   False   False      False       00:00:03.0067049
+```
+### Example 3
+
+Test specific servers behind one host name, and match the response with a regular expression.
+
+```powershell
+Invoke-HttpUnit -Url https://www.example.com -IPAddress 16, 17 -IPMap @{ '^(\d+)$' = '10.0.0.$1' } -Regex 'build \d+'
 ```
 
 ## Links

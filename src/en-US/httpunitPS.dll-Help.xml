@@ -1,0 +1,515 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<helpItems schema="maml" xmlns="http://msh">
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
+    <command:details>
+      <command:name>Invoke-HttpUnit</command:name>
+      <maml:description>
+        <maml:para>A PowerShell port of httpunit.</maml:para>
+      </maml:description>
+      <command:verb>Invoke</command:verb>
+      <command:noun>HttpUnit</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>This is not a 100% accurate port of httpunit. The goal of this module is to utilize Net.Http.HttpClient to more closely simulate a .Net client application. It also provides easy access to the Windows Certificate store for client certificate authentication.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Invoke-HttpUnit</maml:name>
+        <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="0" aliases="Address, ComputerName">
+          <maml:name>Url</maml:name>
+          <maml:description>
+            <maml:para>The URL to retrieve.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="1" aliases="StatusCode">
+          <maml:name>Code</maml:name>
+          <maml:description>
+            <maml:para>For http/https, the expected status code, default 200.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="2" aliases="Text">
+          <maml:name>String</maml:name>
+          <maml:description>
+            <maml:para>For http/https, a string we expect to find in the result.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="3" aliases="none">
+          <maml:name>Headers</maml:name>
+          <maml:description>
+            <maml:para>For http/https, a hashtable to validate the response headers.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Hashtable</command:parameterValue>
+          <dev:type>
+            <maml:name>Hashtable</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="4" aliases="none">
+          <maml:name>Timeout</maml:name>
+          <maml:description>
+            <maml:para>A timeout for the test, as a TimeSpan or a number of seconds. Default is 3 seconds. With Path, it applies to plans that do not set their own timeout.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">TimeSpan</command:parameterValue>
+          <dev:type>
+            <maml:name>TimeSpan</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="5" aliases="none">
+          <maml:name>Certificate</maml:name>
+          <maml:description>
+            <maml:para>For http/https, specifies the client certificate that is used for a secure web request. Enter a variable that contains a certificate.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">X509Certificate</command:parameterValue>
+          <dev:type>
+            <maml:name>X509Certificate</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="6" aliases="none">
+          <maml:name>Method</maml:name>
+          <maml:description>
+            <maml:para>For http/https, the HTTP method to send.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="7" aliases="none">
+          <maml:name>IPAddress</maml:name>
+          <maml:description>
+            <maml:para>Provide one or more IPAddresses to target. Pass '*' to test all resolved addresses. Default is first resolved address. Other values are expanded with IPMap.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type>
+            <maml:name>String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="named" aliases="none">
+          <maml:name>Regex</maml:name>
+          <maml:description>
+            <maml:para>For http/https, a regular expression we expect to match the result.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>IPMap</maml:name>
+          <maml:description>
+            <maml:para>A hashtable of address patterns (regular expressions) and their replacements, used to expand IP addresses. Entries replace those with the same key in the IPs table of a configuration file.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Hashtable</command:parameterValue>
+          <dev:type>
+            <maml:name>Hashtable</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>IPFilter</maml:name>
+          <maml:description>
+            <maml:para>Only test this IP address. If the value ends with '.', test addresses that start with it.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>No10</maml:name>
+          <maml:description>
+            <maml:para>Do not test IP addresses that start with 10.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>Protocol</maml:name>
+          <maml:description>
+            <maml:para>Only run plans whose URL uses one of these protocols, such as https or tcp.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type>
+            <maml:name>String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>ThrottleLimit</maml:name>
+          <maml:description>
+            <maml:para>The maximum number of tests to run at the same time. Default is 32.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Int32</command:parameterValue>
+          <dev:type>
+            <maml:name>Int32</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="InsecureSkipVerify">
+          <maml:name>SkipVerify</maml:name>
+          <maml:description>
+            <maml:para>Allow testing of untrusted or self-signed certificates</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>Quiet</maml:name>
+          <maml:description>
+            <maml:para>Do not output ErrorRecords for failed tests.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Invoke-HttpUnit</maml:name>
+        <command:parameter required="true" variableLength="false" globbing="true" pipelineInput="true (ByValue, ByPropertyName)" position="0" aliases="PSPath">
+          <maml:name>Path</maml:name>
+          <maml:description>
+            <maml:para>Specifies a path to a configuration file with a list of tests. Supported types are .toml, .yaml, .yml, .json, and .psd1.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type>
+            <maml:name>String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="1" aliases="none">
+          <maml:name>Tag</maml:name>
+          <maml:description>
+            <maml:para>If specified, only runs plans that are tagged with one of the tags specified.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type>
+            <maml:name>String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>Timeout</maml:name>
+          <maml:description>
+            <maml:para>A timeout for the test, as a TimeSpan or a number of seconds. Default is 3 seconds. With Path, it applies to plans that do not set their own timeout.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">TimeSpan</command:parameterValue>
+          <dev:type>
+            <maml:name>TimeSpan</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>IPMap</maml:name>
+          <maml:description>
+            <maml:para>A hashtable of address patterns (regular expressions) and their replacements, used to expand IP addresses. Entries replace those with the same key in the IPs table of a configuration file.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Hashtable</command:parameterValue>
+          <dev:type>
+            <maml:name>Hashtable</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>IPFilter</maml:name>
+          <maml:description>
+            <maml:para>Only test this IP address. If the value ends with '.', test addresses that start with it.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>No10</maml:name>
+          <maml:description>
+            <maml:para>Do not test IP addresses that start with 10.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>Protocol</maml:name>
+          <maml:description>
+            <maml:para>Only run plans whose URL uses one of these protocols, such as https or tcp.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type>
+            <maml:name>String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>ThrottleLimit</maml:name>
+          <maml:description>
+            <maml:para>The maximum number of tests to run at the same time. Default is 32.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Int32</command:parameterValue>
+          <dev:type>
+            <maml:name>Int32</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="InsecureSkipVerify">
+          <maml:name>SkipVerify</maml:name>
+          <maml:description>
+            <maml:para>Allow testing of untrusted or self-signed certificates</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+          <maml:name>Quiet</maml:name>
+          <maml:description>
+            <maml:para>Do not output ErrorRecords for failed tests.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="0" aliases="Address, ComputerName">
+        <maml:name>Url</maml:name>
+        <maml:description>
+          <maml:para>The URL to retrieve.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="1" aliases="StatusCode">
+        <maml:name>Code</maml:name>
+        <maml:description>
+          <maml:para>For http/https, the expected status code, default 200.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="2" aliases="Text">
+        <maml:name>String</maml:name>
+        <maml:description>
+          <maml:para>For http/https, a string we expect to find in the result.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="3" aliases="none">
+        <maml:name>Headers</maml:name>
+        <maml:description>
+          <maml:para>For http/https, a hashtable to validate the response headers.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">Hashtable</command:parameterValue>
+        <dev:type>
+          <maml:name>Hashtable</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="4" aliases="none">
+        <maml:name>Timeout</maml:name>
+        <maml:description>
+          <maml:para>A timeout for the test, as a TimeSpan or a number of seconds. Default is 3 seconds. With Path, it applies to plans that do not set their own timeout.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">TimeSpan</command:parameterValue>
+        <dev:type>
+          <maml:name>TimeSpan</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="5" aliases="none">
+        <maml:name>Certificate</maml:name>
+        <maml:description>
+          <maml:para>For http/https, specifies the client certificate that is used for a secure web request. Enter a variable that contains a certificate.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">X509Certificate</command:parameterValue>
+        <dev:type>
+          <maml:name>X509Certificate</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="6" aliases="none">
+        <maml:name>Method</maml:name>
+        <maml:description>
+          <maml:para>For http/https, the HTTP method to send.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="7" aliases="none">
+        <maml:name>IPAddress</maml:name>
+        <maml:description>
+          <maml:para>Provide one or more IPAddresses to target. Pass '*' to test all resolved addresses. Default is first resolved address. Other values are expanded with IPMap.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="named" aliases="none">
+        <maml:name>Regex</maml:name>
+        <maml:description>
+          <maml:para>For http/https, a regular expression we expect to match the result.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>IPMap</maml:name>
+        <maml:description>
+          <maml:para>A hashtable of address patterns (regular expressions) and their replacements, used to expand IP addresses. Entries replace those with the same key in the IPs table of a configuration file.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">Hashtable</command:parameterValue>
+        <dev:type>
+          <maml:name>Hashtable</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>IPFilter</maml:name>
+        <maml:description>
+          <maml:para>Only test this IP address. If the value ends with '.', test addresses that start with it.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>No10</maml:name>
+        <maml:description>
+          <maml:para>Do not test IP addresses that start with 10.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>Protocol</maml:name>
+        <maml:description>
+          <maml:para>Only run plans whose URL uses one of these protocols, such as https or tcp.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>ThrottleLimit</maml:name>
+        <maml:description>
+          <maml:para>The maximum number of tests to run at the same time. Default is 32.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">Int32</command:parameterValue>
+        <dev:type>
+          <maml:name>Int32</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="InsecureSkipVerify">
+        <maml:name>SkipVerify</maml:name>
+        <maml:description>
+          <maml:para>Allow testing of untrusted or self-signed certificates</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="named" aliases="none">
+        <maml:name>Quiet</maml:name>
+        <maml:description>
+          <maml:para>Do not output ErrorRecords for failed tests.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="true" variableLength="false" globbing="true" pipelineInput="true (ByValue, ByPropertyName)" position="0" aliases="PSPath">
+        <maml:name>Path</maml:name>
+        <maml:description>
+          <maml:para>Specifies a path to a configuration file with a list of tests. Supported types are .toml, .yaml, .yml, .json, and .psd1.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="1" aliases="none">
+        <maml:name>Tag</maml:name>
+        <maml:description>
+          <maml:para>If specified, only runs plans that are tagged with one of the tags specified.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes />
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>HttpUnitPS.TestResult</maml:name>
+        </dev:type>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para>A `$null` Results property signifies no error and all specified test criteria passed.</maml:para>
+        <maml:para>You can use the common variable _OutVariable_ to save the test results.
+Each TestResult object has a Response property with the raw response from the server.
+For HTTPS tests, the TestResult object will have the ServerCertificate populated with the certificate presented by the server.</maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- Example 1 --------------------------</maml:title>
+        <dev:code>Invoke-HttpUnit -Url https://www.google.com -Code 200
+Label                                     Result Connected GotCode GotText GotHeaders InvalidCert TimeTotal
+-----                                     ------ --------- ------- ------- ---------- ----------- ---------
+https://www.google.com/ (142.250.190.132)        True      True    False   False      False       00:00:00.2840173</dev:code>
+        <dev:remarks>
+          <maml:para>Run an ad-hoc test against one Url.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 2 --------------------------</maml:title>
+        <dev:code>Invoke-HttpUnit -Path .\example.toml
+Label                    Result           Connected GotCode GotText GotHeaders InvalidCert TimeTotal
+-----                    ------           --------- ------- ------- ---------- ----------- ---------
+google (142.250.190.132)                  True      True    False   False      False       00:00:00.2064638
+redirect (93.184.216.34) InvalidResult    True      False   False   False      False       00:00:00.0953043
+redirect (10.11.22.33)   OperationTimeout False     False   False   False      False       00:00:03.0100917
+redirect (10.99.88.77)   OperationTimeout False     False   False   False      False       00:00:03.0067049</dev:code>
+        <dev:remarks>
+          <maml:para>Run all of the tests in a given config file.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 3 --------------------------</maml:title>
+        <dev:code>Invoke-HttpUnit -Url https://www.example.com -IPAddress 16, 17 -IPMap @{ '^(\d+)$' = '10.0.0.$1' } -Regex 'build \d+'</dev:code>
+        <dev:remarks>
+          <maml:para>Test specific servers behind one host name, and match the response with a regular expression.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>https://github.com/StackExchange/httpunit</maml:linkText>
+        <maml:uri>https://github.com/StackExchange/httpunit</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>https://github.com/cdhunt/Import-ConfigData</maml:linkText>
+        <maml:uri>https://github.com/cdhunt/Import-ConfigData</maml:uri>
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+</helpItems>

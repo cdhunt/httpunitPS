@@ -3,7 +3,7 @@
     <View>
       <Name>TestResult</Name>
       <ViewSelectedBy>
-        <TypeName>TestResult</TypeName>
+        <TypeName>HttpUnitPS.TestResult</TypeName>
       </ViewSelectedBy>
       <TableControl>
         <TableHeaders>
@@ -12,6 +12,7 @@
             <Label>Result</Label>
             <Width>17</Width>
           </TableColumnHeader>
+          <TableColumnHeader></TableColumnHeader>
           <TableColumnHeader></TableColumnHeader>
           <TableColumnHeader></TableColumnHeader>
           <TableColumnHeader></TableColumnHeader>
@@ -38,6 +39,9 @@
               </TableColumnItem>
               <TableColumnItem>
                 <PropertyName>GotText</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>GotRegex</PropertyName>
               </TableColumnItem>
               <TableColumnItem>
                 <PropertyName>GotHeaders</PropertyName>

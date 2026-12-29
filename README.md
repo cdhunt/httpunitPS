@@ -34,11 +34,12 @@ It also provides easy access to the Windows Certificate store for client certifi
 Each `plan` can have:
 
 - `label` A label for documentation purposes.
-- `url` The URL to retrieve.
-- `ips` For http/https, a list of IPs to send the URL to. Default is "use DNS". Otherwise the connection is made to the IP address listed, ignoring DNS. Pass `'*'` to test all resolved addresses.
+- `url` The URL to retrieve. Redirects are not followed. Use `tcp://host:port` to test a connection. `udp://host:port` is accepted too, but UDP has no handshake, so it only shows that the address is routable. `tcp4`, `tcp6`, `udp4` and `udp6` select the address family.
+- `ips` A list of IPs to send the URL to. Default is the first address in DNS. Otherwise the connection is made to the IP address listed, ignoring DNS. Pass `'*'` to test all resolved IPv4 addresses. Other values are expanded with the [`IPs` table](#ip-address-map).
 - `code` For http/https, the expected status code, default 200.
-- `string` For http/https, a string we expect to find in the result.
-- `timeout` An optional timeout for the test in the format `"hh:mm:ss"`. Default is 3 seconds.
+- `string` or `text` For http/https, a string we expect to find in the result.
+- `regex` For http/https, a regular expression we expect to match the result.
+- `timeout` An optional timeout for the test, in seconds or in the format `"hh:mm:ss"`. Default is 3 seconds.
 - `certificate` For http/https, a path to a certificate in the Windows Store to pass as a Client Certificate. If just a Thumbprint is provided, it will look in `cert:\LocalMachine\My`.
 - `tags` An optional list of tags for the test. Used for when you want to only run a subset of tests with the `-tags` flag.
 - `insecureSkipVerify` Will allow testing of untrusted or self-signed certificates.
@@ -67,13 +68,41 @@ Plan:
   tags: [run]
 ```
 
-### Test-SSLCertificate
+#### IP address map
 
-The SSLCertificate commands may be moved to a separate module in the future.
+An optional `IPs` table expands shorthand in `ips`. Each key is a regular expression, and each value is a list of replacements. `(a+b)` is replaced by the sum. Expansion repeats until only IP addresses and `*` remain. If several keys match, the first in ordinal order is used.
 
-- [Get-SSLCertificate](docs/Get-SSLCertificate.md) _Get the SSL Certificate for given host._
-- [Show-SSLCertificateUI](docs/Show-SSLCertificateUI.md) _Displays a dialog box with detailed information about the specified x509 certificate._
-- [Test-SSLCertificate](docs/Test-SSLCertificate.md) _Test the validitiy of a given certificate._
+```toml
+[[plan]]
+  label = "web servers"
+  url = "https://www.example.com"
+  ips = ["16", "17"]
+
+[IPs]
+  BASEIP = ["10.0.0."]
+  '^(\d+)$' = ["BASEIP$1", "BASEIP($1+64)"]
+```
+
+This tests `10.0.0.16`, `10.0.0.80`, `10.0.0.17` and `10.0.0.81`. Use `-IPMap` to add or replace entries from the command line.
+
+### Differences from httpunit
+
+- The default timeout is 3 seconds, and only the first address in DNS is tested unless `ips` contains `'*'`.
+- Results are objects, so there are no equivalents of the `-v`, `-vv` and `-header` output options, and failed tests do not set an exit code.
+- The `-hiera` option and the `ip` protocol are not supported.
+- An invalid plan is reported and skipped instead of ending the run.
+
+### Building
+
+`./build.ps1 build` needs the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 test` runs the tests.
+
+### SSL certificates
+
+The SSLCertificate commands are now in the [PoshSSL](https://github.com/cdhunt/PoshSSL) module, which is installed and loaded with this one.
+
+- [Get-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Get-SSLCertificate.md) _Get the SSL Certificate for given host._
+- [Show-SSLCertificateUI](https://github.com/cdhunt/PoshSSL/blob/main/docs/Show-SSLCertificateUI.md) _Displays a dialog box with detailed information about the specified x509 certificate._
+- [Test-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Test-SSLCertificate.md) _Test the validitiy of a given certificate._
 
 ```powershell
 PS > Get-SSLCertificate expired.badssl.com | Test-SSLCertificate -ErrorVariable validation
