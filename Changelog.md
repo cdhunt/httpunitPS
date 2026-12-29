@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.2.0
+## v2.0.0
 
 - The module is now a compiled C# module. Commands, aliases and existing parameters are unchanged.
 - Feature: Regular expression checks with `-Regex` or the `regex` plan key.
@@ -19,6 +19,7 @@
 - Fix: The Host header includes a non-default port.
 - Fix: Content headers such as `Content-Type` can be checked.
 - Fix: JSON config files.
+- Requires Import-ConfigData 0.2.1.1 or later.
 - Fix: `Test-SSLCertificate` uses the port in a URL.
 
 ## v1.0.0

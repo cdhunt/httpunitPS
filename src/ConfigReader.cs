@@ -11,26 +11,12 @@ namespace HttpUnitPS
     /// <summary>Reads configuration files through the Import-ConfigData module.</summary>
     internal static class ConfigReader
     {
-        // Import-ConfigData returns only the last top level table of a TOML file, which would lose
-        // either [[plan]] or [IPs], so TOML is read with the Tomlyn library that module loads.
-        // It also ignores .json. JSON is valid YAML, so its powershell-yaml dependency can read it.
-        private const string Script = @"
-param($Path)
-$extension = [IO.Path]::GetExtension($Path)
-$config = if ($extension -eq '.toml' -and ('Tomlyn.Toml' -as [type])) {
-    , [Tomlyn.Toml]::ToModel((Get-Content -LiteralPath $Path -Raw -ErrorAction Stop))
-} elseif ($extension -eq '.json') {
-    ConvertFrom-Yaml -Yaml (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop)
-} else {
-    Import-ConfigData -Path $Path -ErrorAction Stop
-}
-# Wrapped, because InvokeScript would enumerate the TOML table.
-@{ config = $config }";
+        private const string Script = "param($Path) Import-ConfigData -Path $Path -ErrorAction Stop";
 
         public static Dictionary<string, object> Read(CommandInvocationIntrinsics invoke, string path)
         {
-            var output = invoke.InvokeScript(Script, true, PipelineResultTypes.None, null, path);
-            var config = ToTable(ToTable(output.FirstOrDefault())?["config"]);
+            var output = invoke.InvokeScript(Script, true, PipelineResultTypes.None, null, WildcardPattern.Escape(path));
+            var config = ToTable(output.FirstOrDefault());
             if (config == null || !config.ContainsKey("plan"))
             {
                 throw new FormatException($"No plans found in '{path}'");
@@ -126,22 +112,14 @@ $config = if ($extension -eq '.toml' -and ('Tomlyn.Toml' -as [type])) {
             return value == null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Copies any of the parsers' table types to a case-insensitive dictionary.</summary>
+        /// <summary>Copies a hashtable to a case-insensitive dictionary. Null if the value is not one.</summary>
         private static Dictionary<string, object> ToTable(object value)
         {
-            value = Unwrap(value);
+            if (!(Unwrap(value) is IDictionary dictionary)) { return null; }
+
             var table = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-            switch (value)
-            {
-                case IEnumerable<KeyValuePair<string, object>> pairs:
-                    foreach (var pair in pairs) { table[pair.Key] = pair.Value; }
-                    return table;
-                case IDictionary dictionary:
-                    foreach (DictionaryEntry entry in dictionary) { table[entry.Key.ToString()] = entry.Value; }
-                    return table;
-                default:
-                    return null;
-            }
+            foreach (DictionaryEntry entry in dictionary) { table[entry.Key.ToString()] = entry.Value; }
+            return table;
         }
 
         private static object Unwrap(object value) =>

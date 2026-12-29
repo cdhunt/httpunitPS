@@ -64,7 +64,7 @@ $manifest = @{
     RootModule           = "$module.dll"
     Tags                 = @('test-automation')
     IconUri              = 'https://raw.githubusercontent.com/cdhunt/httpunitPS/main/httpunitps_small.png'
-    RequiredModules      = @( @{ModuleName = 'Import-ConfigData'; ModuleVersion = '0.1.15.27666' } )
+    RequiredModules      = @( @{ModuleName = 'Import-ConfigData'; ModuleVersion = '0.2.1.1' } )
     CmdletsToExport      = @('Get-SSLCertificate', 'Invoke-HttpUnit', 'Show-SSLCertificateUI', 'Test-SSLCertificate')
     VariablesToExport    = @()
     AliasesToExport      = @('httpunit', 'Test-Http', 'ihu')
