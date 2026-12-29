@@ -128,6 +128,14 @@ jobs:
           name: build
           path: publish
 
+      # Installing these from the PowerShell Gallery takes minutes. build.ps1 lists them and installs any
+      # that are missing, so a change to it starts a new cache.
+      - name: Cache required modules
+        uses: actions/cache@v6
+        with:
+          path: ~/Documents/WindowsPowerShell/Modules
+          key: ps5-modules-${{ runner.os }}-${{ hashFiles('build.ps1') }}
+
       # Testspace is only for reporting, so it must not stop the tests from running.
       # setup-testspace needs unzip, which the Windows runners do not have, so do the same steps here.
       - name: Install Testspace
