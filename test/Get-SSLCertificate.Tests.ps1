@@ -30,7 +30,8 @@ Describe 'Get-SSLCertificate' {
             $sslStreamvalue.HashAlgorithm | Should -BeOfType 'Security.Authentication.HashAlgorithmType'
             $sslStreamvalue.HashStrength | Should -BeIn @(0, 128, 160)
             $sslStreamvalue.KeyExchangeAlgorithm | Should -BeOfType 'Security.Authentication.ExchangeAlgorithmType'
-            $sslStreamvalue.KeyExchangeStrength | Should -BeIn @(0, 256, 512, 768, 1024, 2048)
+            # X25519 reports 255.
+            $sslStreamvalue.KeyExchangeStrength | Should -BeIn @(0, 255, 256, 512, 768, 1024, 2048)
             $sslStreamvalue.SslProtocol | Should -BeOfType 'Security.Authentication.SslProtocols'
         }
     }

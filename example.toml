@@ -4,18 +4,29 @@
   code = "ok"
   tags = ["demo"]
 
-# Verify that this URL returns text that matches "some regex":
+# Verify that this URL returns some text:
 [[plan]]
   label = "api"
   url = "http://api.example.com/"
   tags = ["demo", "string"]
   string = "API for example.com"
 
+# Verify that this URL returns text that matches a regular expression:
+[[plan]]
+  label = "api version"
+  url = "http://api.example.com/version"
+  tags = ["demo", "string"]
+  regex = "v[0-9]+"
+
 # Verify that this URL returns a redirect. Send to both
-# the IP address listed in DNS, plus 10.11.22.33 and 10.99.88.77.
+# the IP address listed in DNS, plus 10.11.22.33 and 10.11.22.44 (from the IPs table).
 [[plan]]
   label = "redirect"
   url = "https://example.com/redirect"
-  ips = ["*", "10.11.22.33", "10.99.88.77"]
+  ips = ["*", "33", "44"]
   code = 301
   tags = ["demo", "ips"]
+
+# Expand short addresses. Keys are regular expressions.
+[IPs]
+  '^(\d+)$' = ["10.11.22.$1"]

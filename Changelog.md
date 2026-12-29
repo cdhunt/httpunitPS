@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.2.0
+
+- The module is now a compiled C# module. Commands, aliases and existing parameters are unchanged.
+- Feature: Regular expression checks with `-Regex` or the `regex` plan key.
+- Feature: Expand address shorthand with an `IPs` table in the config file or `-IPMap`.
+- Feature: Select tests with `-IPFilter`, `-No10` and `-Protocol`.
+- Feature: Test `udp` URLs, and choose the address family with `tcp4`, `tcp6`, `udp4` and `udp6`.
+- Feature: Tests run concurrently. Set the maximum with `-ThrottleLimit`.
+- Feature: `-Timeout` sets the default for plans in a config file. Numeric timeouts are seconds.
+- Feature: `text` is accepted as well as `string` in a plan.
+- Change: Redirects are no longer followed, so a plan can check for a 301. Plans that relied on the redirect target need its URL.
+- Change: An invalid plan, such as one with a duplicate label or an invalid IP address, writes an error and is skipped.
+- Change: TCP tests honor the timeout, report the underlying socket error, and cannot set `code`, `string` or `headers`.
+- Change: `Get-SSLCertificate` writes connection failures to the error stream instead of the output stream.
+- Fix: `-SkipVerify` applies to config files.
+- Fix: `ServerCertificate` is the certificate from the tested address.
+- Fix: The Host header includes a non-default port.
+- Fix: Content headers such as `Content-Type` can be checked.
+- Fix: JSON config files.
+- Fix: `Test-SSLCertificate` uses the port in a URL.
+
 ## v1.0.0
 
 - Fix: `certficate` typo in config parser.

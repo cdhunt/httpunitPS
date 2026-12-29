@@ -61,12 +61,12 @@ $manifest = @{
     ModuleVersion        = [version]::new($Major, $Minor, $Build, $Revision)
     PowerShellVersion    = '5.1'
     ProjectUri           = "https://github.com/cdhunt/$module"
-    RootModule           = "$module.psm1"
+    RootModule           = "$module.dll"
     Tags                 = @('test-automation')
     IconUri              = 'https://raw.githubusercontent.com/cdhunt/httpunitPS/main/httpunitps_small.png'
     RequiredModules      = @( @{ModuleName = 'Import-ConfigData'; ModuleVersion = '0.1.15.27666' } )
-    CmdletsToExport      = ''
-    VariablesToExport    = ''
+    CmdletsToExport      = @('Get-SSLCertificate', 'Invoke-HttpUnit', 'Show-SSLCertificateUI', 'Test-SSLCertificate')
+    VariablesToExport    = @()
     AliasesToExport      = @('httpunit', 'Test-Http', 'ihu')
     FormatsToProcess     = 'httpunitPS.format.ps1xml'
 }
@@ -95,25 +95,16 @@ function Build {
 
     New-Item -Path $publish -ItemType Directory -ErrorAction SilentlyContinue | Out-Null
 
-    Copy-Item -Path "$src/$module.psm1" -Destination $publish
+    # Keep intermediate output out of $publish so only the module files ship.
+    $output = [System.IO.Path]::Combine($src, 'bin', 'publish')
+    if (Test-Path $output) { Remove-Item -Path $output -Recurse -Force }
+    dotnet publish "$src/$module.csproj" --configuration Release --output $output "-p:Version=$($manifest.ModuleVersion)"
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+
+    Copy-Item -Path "$output/$module.dll" -Destination $publish
     Copy-Item -Path "$src/$module.format.ps1xml" -Destination $publish
+    Copy-Item -Path "$src/en-US" -Destination $publish -Recurse
     Copy-Item -Path @("$parent/LICENSE", "$parent/README.md") -Destination $publish -ErrorAction SilentlyContinue
-
-    $publicFunctions = Get-ChildItem -Path "$src/public/*.ps1"
-    $privateFunctions = Get-ChildItem -Path "$src/private/*.ps1" -ErrorAction SilentlyContinue
-
-    New-Item -Path "$publish/public" -ItemType Directory -ErrorAction SilentlyContinue | Out-Null
-    foreach ($function in $publicFunctions) {
-        Copy-Item -Path $function.FullName -Destination "$publish/public/$($function.Name)"
-        '. "$PSSCriptRoot/public/{0}"' -f $function.Name | Add-Content "$publish/$module.psm1"
-        $manifest.FunctionsToExport += $function.BaseName
-    }
-
-    New-Item -Path "$publish/private" -ItemType Directory -ErrorAction SilentlyContinue | Out-Null
-    foreach ($function in $privateFunctions) {
-        Copy-Item -Path $function.FullName -Destination "$publish/private/$($function.Name)"
-        '. "$PSSCriptRoot/private/{0}"' -f $function.Name | Add-Content "$publish/$module.psm1"
-    }
 
     if ($PSBoundParameters.ContainsKey('Prerelease')) {
         $manifest.Add('Prerelease', $PreRelease)
@@ -130,16 +121,23 @@ function Test {
         Install-Module -Name Pester -MinimumVersion 5.5.0 -Confirm:$false -Force
     }
 
-    $config = New-PesterConfiguration -Hashtable @{
-        Run        = @{ Path = "test" }
-        TestResult = @{
-            Enabled      = $true
-            OutputFormat = "NUnitXml"
+    # Test in a child process. A loaded DLL cannot be unloaded and would block the next build.
+    & (Get-Process -Id $PID).Path -NoProfile -Command {
+        Import-Module Pester -MinimumVersion 5.5.0
+        $config = New-PesterConfiguration -Hashtable @{
+            Run        = @{ Path = "test"; Exit = $true }
+            TestResult = @{
+                Enabled      = $true
+                OutputFormat = "NUnitXml"
+            }
+            Output     = @{ Verbosity = "Detailed" }
         }
-        Output     = @{ Verbosity = "Detailed" }
+
+        Invoke-Pester -Configuration $config
     }
 
-    Invoke-Pester -Configuration $config
+    # Pass on the child's exit code when a test fails, so CI stops.
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 

@@ -30,26 +30,22 @@ Describe 'Invoke-HttpUnit' {
             $result.GotRegex    | Should -Be $False
             $result.GotHeaders  | Should -Be $False
             $result.InvalidCert | Should -Be $False
-            $result.ServerCertificate.Subject | Should -Match 'CN=www.example.org'
+            $result.ServerCertificate.Subject | Should -Match 'CN=example.com'
             $result.TimeTotal   | Should -BeGreaterThan ([timespan]::new(1))
         }
 
         It 'Should report a bad cert' {
-            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -Quiet
+            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -Timeout 15 -Quiet
 
             $result.Result      | Should -not -BeNullOrEmpty
             $result.Connected   | Should -Be $false
             $result.InvalidCert | Should -Be $true
-            if ($PSVersionTable.PSVersion -ge [version]"7.3") {
-                $result.Result.Exception.Message | Should -Be 'The remote certificate is invalid because of errors in the certificate chain: NotTimeValid'
-            } else {
-                $result.Result.Exception.Message | Should -Be 'The remote certificate is invalid according to the validation procedure.'
-            }
+            $result.Result.Exception.Message | Should -Be 'The remote certificate is invalid because of errors in the certificate chain: NotTimeValid'
             $result.ServerCertificate.Subject | Should -Be 'CN=*.badssl.com, OU=PositiveSSL Wildcard, OU=Domain Control Validated'
         }
 
         It 'Should not error on a bad cert with SkipVerify' {
-            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -SkipVerify -Quiet
+            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -SkipVerify -Timeout 15 -Quiet
 
             $result.Result      | Should -BeNullOrEmpty
             $result.Connected   | Should -Be $true
@@ -68,7 +64,8 @@ Describe 'Invoke-HttpUnit' {
             $result = Invoke-HttpUnit -Url tcp://example.com:442 -Quiet
 
             $result.Connected   | Should -Be $false
-            $result.Result.Exception.Message | Should -Match 'Exception calling "Connect"'
+            # A filtered port times out and a closed port is refused.
+            $result.Result.CategoryInfo.Category | Should -BeIn @('OperationTimeout', 'ConnectionError')
         }
 
         It 'Should report "No such host is known"' {
@@ -79,7 +76,8 @@ Describe 'Invoke-HttpUnit' {
         }
 
         It 'Should test a raw IP' {
-            $result = Invoke-HttpUnit -Url https://93.184.216.34 -Code 404 -Quiet -SkipVerify
+            # A public service that is meant to be reached by address. It redirects to its host name.
+            $result = Invoke-HttpUnit -Url https://1.1.1.1 -Code 301 -Quiet -SkipVerify
 
             $result.Connected   | Should -Be $true
             $result.Gotcode   | Should -Be $true
