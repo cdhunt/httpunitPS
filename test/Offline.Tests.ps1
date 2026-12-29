@@ -1,6 +1,6 @@
 # Tests that need no network access. They run against a small HTTP server on the loopback interface.
 BeforeAll {
-    Import-Module "$PSScriptRoot/../publish/httpunitPS" -Force
+    Import-Module "$PSScriptRoot/../publish/HttpUnitPS" -Force
 
     function Get-FreePort {
         $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)

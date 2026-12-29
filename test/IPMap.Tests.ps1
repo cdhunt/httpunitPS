@@ -1,5 +1,5 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot/../publish/httpunitPS" -Force
+    Import-Module "$PSScriptRoot/../publish/HttpUnitPS" -Force
 }
 
 Describe 'IPMap' {

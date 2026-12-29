@@ -20,6 +20,7 @@
 - Fix: The Host header includes a non-default port.
 - Fix: Content headers such as `Content-Type` can be checked.
 - Fix: JSON config files.
+- Fix: The module can be loaded by name on Linux when installed from the PowerShell Gallery. The first 2.0.0 build, 2.0.0.1, does not have this fix.
 - Requires Import-ConfigData 0.2.1.1 and PoshSSL 0.2.0 or later.
 
 ## v1.0.0
