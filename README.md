@@ -1,33 +1,44 @@
 # httpunitPS
 
-<img src="httpunitps_small.png" style="float:right;width:90px;height:90px;padding:20px"/>
+<img src="httpunitps_small.png" alt="httpunitPS logo" align="right" width="90" height="90">
 
 A PowerShell port of [httpunit](https://github.com/StackExchange/httpunit).
 
-This is not a 100% accurate port of [httpunit](https://github.com/StackExchange/httpunit).
-The goal of this module is to utilize `Net.Http.HttpClient` to more closely simulate a .Net client application.
+This is not an exact port. The goal of this module is to use `Net.Http.HttpClient` to more closely simulate a .NET client application.
 It also provides easy access to the Windows Certificate store for client certificate authentication.
 
-## CI
-
-![GitHub Workflow Status (with event)](https://img.shields.io/github/actions/workflow/status/cdhunt/httpunitps/powershell.yml?style=flat&logo=github)
-[![Testspace pass ratio](https://img.shields.io/testspace/pass-ratio/cdhunt/cdhunt%3AhttpunitPS/main)](https://cdhunt.testspace.com/projects/67973/spaces)
-[![PowerShell Gallery](https://img.shields.io/powershellgallery/v/httpunitps.svg?color=%235391FE&label=PowerShellGallery&logo=powershell&style=flat)](https://www.powershellgallery.com/packages/httpunitPS)
-
-![Build history](https://buildstats.info/github/chart/cdhunt/httpunitPS?branch=main)
-
+[![Build](https://github.com/cdhunt/httpunitPS/actions/workflows/powershell.yml/badge.svg?branch=main)](https://github.com/cdhunt/httpunitPS/actions/workflows/powershell.yml)
+[![Tests](https://img.shields.io/testspace/pass-ratio/cdhunt/cdhunt%3AhttpunitPS/main?label=tests)](https://cdhunt.testspace.com/projects/67973/spaces)
+[![PowerShell Gallery](https://img.shields.io/powershellgallery/v/httpunitPS)](https://www.powershellgallery.com/packages/httpunitPS)
+[![Downloads](https://img.shields.io/powershellgallery/dt/httpunitPS)](https://www.powershellgallery.com/packages/httpunitPS)
 
 ## Install
 
-`Install-Module -Name httpunitPS` or `Install-PSResource -Name httpunitPS`
+```powershell
+Install-PSResource httpunitPS
+```
 
-![PowerShell Gallery](https://img.shields.io/powershellgallery/dt/httpunitps?color=%235391FE&style=flat)
+Works in Windows PowerShell 5.1 and in PowerShell 7. In Windows PowerShell, use `Install-Module httpunitPS` if `Install-PSResource` is not available.
 
-## Docs
+## Documentation
 
-[Full Docs](docs)
+The [documentation](docs/README.md) has a page for every command.
 
-### Config File
+## Getting started
+
+Test one URL:
+
+```powershell
+Invoke-HttpUnit -Url https://example.com -Code 200
+```
+
+Or run all the tests in a [config file](#config-file):
+
+```powershell
+Invoke-HttpUnit -Path ./tests.toml
+```
+
+## Config file
 
 [TOML](https://github.com/toml-lang/toml), YAML, JSON, and PSD1 formats are supported for the config file.
 
@@ -45,7 +56,7 @@ Each `plan` can have:
 - `insecureSkipVerify` Will allow testing of untrusted or self-signed certificates.
 - `plan.headers` For http/https, a list of keys and values to validate the response headers.
 
-#### A sample TOML config file
+### A sample TOML config file
 
 ```toml
 [[plan]]
@@ -57,7 +68,7 @@ Each `plan` can have:
   Server = "gws"
 ```
 
-#### A sample YAML config file
+### A sample YAML config file
 
 ```yaml
 Plan:
@@ -68,7 +79,7 @@ Plan:
   tags: [run]
 ```
 
-#### IP address map
+### IP address map
 
 An optional `IPs` table expands shorthand in `ips`. Each key is a regular expression, and each value is a list of replacements. `(a+b)` is replaced by the sum. Expansion repeats until only IP addresses and `*` remain. If several keys match, the first in ordinal order is used.
 
@@ -85,40 +96,36 @@ An optional `IPs` table expands shorthand in `ips`. Each key is a regular expres
 
 This tests `10.0.0.16`, `10.0.0.80`, `10.0.0.17` and `10.0.0.81`. Use `-IPMap` to add or replace entries from the command line.
 
-### Differences from httpunit
+## Differences from httpunit
 
 - The default timeout is 3 seconds, and only the first address in DNS is tested unless `ips` contains `'*'`.
 - Results are objects, so there are no equivalents of the `-v`, `-vv` and `-header` output options, and failed tests do not set an exit code.
 - The `-hiera` option and the `ip` protocol are not supported.
 - An invalid plan is reported and skipped instead of ending the run.
 
-### Building
-
-`./build.ps1 Build` needs PowerShell 7.6 or later and the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 Test` runs the tests, and `./build.ps1 Test -TestShell powershell` runs them in Windows PowerShell 5.1. The build uses [bob.builder](https://github.com/cdhunt/bob), and installs it if it is missing.
-
-### SSL certificates
+## SSL certificates
 
 The SSLCertificate commands are now in the [PoshSSL](https://github.com/cdhunt/PoshSSL) module, which is installed and loaded with this one.
 
-- [Get-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Get-SSLCertificate.md) _Get the SSL Certificate for given host._
+- [Get-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Get-SSLCertificate.md) _Get the SSL Certificate for a given host._
 - [Show-SSLCertificateUI](https://github.com/cdhunt/PoshSSL/blob/main/docs/Show-SSLCertificateUI.md) _Displays a dialog box with detailed information about the specified x509 certificate._
-- [Test-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Test-SSLCertificate.md) _Test the validitiy of a given certificate._
+- [Test-SSLCertificate](https://github.com/cdhunt/PoshSSL/blob/main/docs/Test-SSLCertificate.md) _Test the validity of a given certificate._
 
-```powershell
+```text
 PS > Get-SSLCertificate expired.badssl.com | Test-SSLCertificate -ErrorVariable validation
 False
 ```
 
-Validation failures produces an error message.
+A validation failure produces an error message.
 
 ```text
-Test-SSLCertificate: Certificate failed chain validation:
+Test-SSLCertificate: Certificate failed chain validation for 'expired.badssl.com'.
 A required certificate is not within its validity period when verifying against the current system clock or the timestamp in the signed file.
 ```
 
-Inspect the [certificate chain](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509chain) inside the ErrorRecord.
+Inspect the [certificate chain](https://learn.microsoft.com/dotnet/api/system.security.cryptography.x509certificates.x509chain) inside the ErrorRecord.
 
-```powershell
+```text
 PS > $validation.TargetObject.ChainElements.Certificate
 Thumbprint                                Subject              EnhancedKeyUsageList
 ----------                                -------              --------------------
@@ -126,3 +133,15 @@ Thumbprint                                Subject              EnhancedKeyUsageL
 339CDD57CFD5B141169B615FF31428782D1DA639  CN=COMODO RSA Domai… {Server Authentication, Client Authentication}
 AFE5D244A8D1194230FF479FE2F897BBCD7A8CB4  CN=COMODO RSA Certi…
 ```
+
+## Build
+
+```powershell
+./build.ps1 Build, Test
+```
+
+The module is in `publish/httpunitPS`. The build needs PowerShell 7.6 or later and the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 Test -TestShell powershell` runs the tests in Windows PowerShell 5.1. The build uses [bob.builder](https://github.com/cdhunt/bob/blob/main/builder/readme.md), and installs it if it is missing.
+
+## Changelog and license
+
+See the [changelog](Changelog.md) for the changes in each version. Licensed under the [Apache License 2.0](LICENSE).
