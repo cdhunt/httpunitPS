@@ -37,18 +37,22 @@ namespace HttpUnitPS
         public static async Task<TestResult> RunAsync(TestCase test, SemaphoreSlim throttle, CancellationToken cancel)
         {
             await throttle.WaitAsync(cancel).ConfigureAwait(false);
+            IDisposable span = null;
             try
             {
                 var label = string.IsNullOrEmpty(test.Plan.Label) ? test.URL.ToString() : test.Plan.Label;
                 var result = new TestResult($"{label} ({test.IP})");
                 var scheme = test.URL.Scheme;
+                var isHttp = TestPlan.IsHttp(scheme);
+                var isSocket = TestPlan.IsTcp(scheme) || TestPlan.IsUdp(scheme);
+                if (isHttp || isSocket) { span = Telemetry.Start(test); }
                 var clock = Stopwatch.StartNew();
 
-                if (TestPlan.IsHttp(scheme))
+                if (isHttp)
                 {
                     await TestHttpAsync(test, result, cancel).ConfigureAwait(false);
                 }
-                else if (TestPlan.IsTcp(scheme) || TestPlan.IsUdp(scheme))
+                else if (isSocket)
                 {
                     await TestSocketAsync(test, result, cancel).ConfigureAwait(false);
                 }
@@ -62,10 +66,12 @@ namespace HttpUnitPS
                 }
 
                 result.TimeTotal = clock.Elapsed;
+                if (isHttp || isSocket) { Telemetry.Record(span, test, result); }
                 return result;
             }
             finally
             {
+                span?.Dispose();
                 throttle.Release();
             }
         }

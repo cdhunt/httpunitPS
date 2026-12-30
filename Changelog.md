@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.1.0
+
+- Feature: Checks emit OpenTelemetry client spans and metrics, which [potel](https://github.com/cdhunt/potel) can collect. This needs PowerShell 7.5 or later, and potel needs 7.7. See [Telemetry](README.md#telemetry).
+
 ## v2.0.0
 
 - The module is now a compiled C# module. Existing parameters and aliases are unchanged.

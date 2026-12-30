@@ -70,6 +70,7 @@ Invoke-HttpUnit -Url https://www.example.com -IPAddress 16, 17 -IPMap @{ '^(\d+)
 
 - [https://github.com/StackExchange/httpunit](https://github.com/StackExchange/httpunit)
 - [https://github.com/cdhunt/Import-ConfigData](https://github.com/cdhunt/Import-ConfigData)
+- [https://github.com/cdhunt/potel](https://github.com/cdhunt/potel)
 
 ## Notes
 
@@ -78,3 +79,6 @@ A `$null` Results property signifies no error and all specified test criteria pa
 You can use the common variable _OutVariable_ to save the test results.
 Each TestResult object has a Response property with the raw response from the server.
 For HTTPS tests, the TestResult object will have the ServerCertificate populated with the certificate presented by the server.
+
+In PowerShell 7.5 and later, each check emits an OpenTelemetry client span and metrics from the source and meter `httpunitPS`.
+They are only recorded when something collects them, such as the potel module. See [Telemetry](../README.md#telemetry).
