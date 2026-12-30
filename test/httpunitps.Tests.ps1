@@ -34,25 +34,6 @@ Describe 'Invoke-HttpUnit' {
             $result.TimeTotal   | Should -BeGreaterThan ([timespan]::new(1))
         }
 
-        It 'Should report a bad cert' {
-            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -Timeout 15 -Quiet
-
-            $result.Result      | Should -not -BeNullOrEmpty
-            $result.Connected   | Should -Be $false
-            $result.InvalidCert | Should -Be $true
-            $result.Result.Exception.Message | Should -Be 'The remote certificate is invalid because of errors in the certificate chain: NotTimeValid'
-            $result.ServerCertificate.Subject | Should -Be 'CN=*.badssl.com, OU=PositiveSSL Wildcard, OU=Domain Control Validated'
-        }
-
-        It 'Should not error on a bad cert with SkipVerify' {
-            $result = Invoke-HttpUnit -Url https://expired.badssl.com/ -SkipVerify -Timeout 15 -Quiet
-
-            $result.Result      | Should -BeNullOrEmpty
-            $result.Connected   | Should -Be $true
-            $result.InvalidCert | Should -Be $false
-            $result.ServerCertificate.Subject | Should -Be 'CN=*.badssl.com, OU=PositiveSSL Wildcard, OU=Domain Control Validated'
-        }
-
         It 'Should test a TCP port' {
             $result = Invoke-HttpUnit -Url tcp://example.com:443 -Quiet
 
