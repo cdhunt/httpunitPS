@@ -28,6 +28,15 @@ jobs:
         with:
           fetch-depth: 0 # avoid shallow clone so nbgv can do its work.
 
+      # PSScriptAnalyzer, the builds and the tests install only the modules that are missing, so they also work when the
+      # PowerShell Gallery is down. A change of the key starts with the modules of the latest cache.
+      - name: Cache PowerShell modules
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/powershell/Modules
+          key: modules-build-${{ hashFiles('build.ps1') }}
+          restore-keys: modules-build-
+
       - name: Run PSScriptAnalyzer
         uses: microsoft/psscriptanalyzer-action@6b2948b1944407914a58661c49941824d149734f
         with:
@@ -54,7 +63,7 @@ jobs:
 
       - name: Build
         shell: pwsh
-        run: ./build.ps1 build ${{ steps.nbgv.outputs.VersionMajor }} ${{ steps.nbgv.outputs.VersionMinor }} ${{ steps.nbgv.outputs.BuildNumber }} ${{ steps.nbgv.outputs.VersionRevision }} ${{ steps.nbgv.outputs.PrereleaseVersionNoLeadingHyphen }}
+        run: ./build.ps1 Build -Version ${{ steps.nbgv.outputs.VersionMajor }}.${{ steps.nbgv.outputs.VersionMinor }}.${{ steps.nbgv.outputs.BuildNumber }}.${{ steps.nbgv.outputs.VersionRevision }} -Prerelease '${{ steps.nbgv.outputs.PrereleaseVersionNoLeadingHyphen }}'
 
       - name: Store build output
         uses: actions/upload-artifact@v7
@@ -101,9 +110,16 @@ jobs:
         with:
           domain: ${{github.repository_owner}}
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/powershell/Modules
+          key: modules-sdk${{ matrix.sdk }}-${{ hashFiles('build.ps1') }}
+          restore-keys: modules-sdk${{ matrix.sdk }}-
+
       - name: Test
         shell: pwsh
-        run: ./build.ps1 test
+        run: ./build.ps1 Test -Prebuilt
 
       - name: Publish Results to Testspace
         run: testspace "[v${{ matrix.pwshv }}]testResults.xml"
@@ -128,14 +144,6 @@ jobs:
           name: build
           path: publish
 
-      # Installing these from the PowerShell Gallery takes minutes. build.ps1 lists them and installs any
-      # that are missing, so a change to it starts a new cache.
-      - name: Cache required modules
-        uses: actions/cache@v6
-        with:
-          path: ~/Documents/WindowsPowerShell/Modules
-          key: ps5-modules-${{ runner.os }}-${{ hashFiles('build.ps1') }}
-
       # Testspace is only for reporting, so it must not stop the tests from running.
       # setup-testspace needs unzip, which the Windows runners do not have, so do the same steps here.
       - name: Install Testspace
@@ -151,9 +159,18 @@ jobs:
           $bin >> $env:GITHUB_PATH
           & "$bin/testspace.exe" config url $env:TESTSPACE_DOMAIN
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/Documents/PowerShell/Modules
+            ~/Documents/WindowsPowerShell/Modules
+          key: modules-windows-${{ hashFiles('build.ps1') }}
+          restore-keys: modules-windows-
+
       - name: Test
-        shell: powershell
-        run: ./build.ps1 test
+        shell: pwsh
+        run: ./build.ps1 Test -Prebuilt -TestShell powershell
 
       - name: Publish Results to Testspace
         run: testspace "[v5.1]testResults.xml"
@@ -168,7 +185,7 @@ jobs:
     needs: [test7, test5]
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/dotnet/sdk:8.0
+      image: mcr.microsoft.com/dotnet/sdk:10.0 # bob.builder needs PowerShell 7.6 or later
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7
@@ -179,8 +196,15 @@ jobs:
           name: build
           path: publish
 
+      - name: Restore PowerShell modules
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.local/share/powershell/Modules
+          key: modules-sdk10.0-${{ hashFiles('build.ps1') }}
+          restore-keys: modules-sdk10.0-
+
       - name: Publish
         shell: pwsh
-        run: ./build.ps1 publish
+        run: ./build.ps1 Publish -Prebuilt
         env:
           PSPublishApiKey: ${{ secrets.NUGETAPIKEY }}

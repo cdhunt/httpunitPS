@@ -1,6 +1,7 @@
-# Tests that need no network access. They run against a small HTTP server on the loopback interface.
+# Tests that need no network access. They run against the servers in TestServer.ps1.
 BeforeAll {
     Import-Module "$PSScriptRoot/../publish/HttpUnitPS" -Force
+    . "$PSScriptRoot/TestServer.ps1"
 
     function Get-FreePort {
         $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
@@ -9,48 +10,9 @@ BeforeAll {
         $probe.Stop()
     }
 
-    # Raw sockets are used because HttpListener needs admin rights to accept any Host header.
-    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
-    $listener.Start()
-    $port = $listener.LocalEndpoint.Port
-    $base = "http://localhost:$port"
-
-    $pool = [runspacefactory]::CreateRunspacePool(1, 16)
-    $pool.Open()
-    $workers = foreach ($i in 1..16) {
-        $worker = [powershell]::Create()
-        $worker.RunspacePool = $pool
-        $null = $worker.AddScript({
-                param($listener)
-                while ($true) {
-                    try { $client = $listener.AcceptTcpClient() } catch { return }
-                    try {
-                        $stream = $client.GetStream()
-                        $reader = [IO.StreamReader]::new($stream)
-                        $path = $reader.ReadLine().Split(' ')[1]
-                        $hostHeader = ''
-                        while ($line = $reader.ReadLine()) {
-                            if ($line -like 'Host:*') { $hostHeader = $line.Substring(5).Trim() }
-                        }
-                        $status = '200 OK'
-                        $extra = ''
-                        $body = "Hello build 42 host=[$hostHeader]"
-                        if ($path -eq '/redirect') { $status = '301 Moved Permanently'; $extra = "Location: /`r`n" }
-                        if ($path -eq '/missing') { $status = '404 Not Found' }
-                        if ($path -match '^/slow/(\d+)') { Start-Sleep -Milliseconds $Matches[1] }
-                        $text = "HTTP/1.1 $status`r`nServer: demo/1.0 (test)`r`nContent-Type: text/plain`r`n${extra}Content-Length: $($body.Length)`r`nConnection: close`r`n`r`n$body"
-                        $bytes = [Text.Encoding]::ASCII.GetBytes($text)
-                        $stream.Write($bytes, 0, $bytes.Length)
-                    } catch {
-                        # The client went away, which the timeout tests do on purpose.
-                    } finally {
-                        $client.Close()
-                    }
-                }
-            }).AddArgument($listener)
-        $null = $worker.BeginInvoke()
-        $worker
-    }
+    $server = Start-TestServer
+    $port = $server.Port
+    $base = $server.Url
 }
 
 Describe 'Module' {
@@ -147,6 +109,46 @@ Describe 'Invoke-HttpUnit offline' {
             $result = Invoke-HttpUnit -Url $base -IPAddress nope -ErrorVariable failure -ErrorAction SilentlyContinue
             $result | Should -BeNullOrEmpty
             $failure[0].FullyQualifiedErrorId | Should -BeLike 'InvalidPlan*'
+        }
+    }
+
+    Context 'Certificates' {
+        BeforeAll {
+            $now = [DateTimeOffset]::UtcNow
+            $expired = Start-TestServer -WorkerCount 2 -Certificate (
+                New-TestCertificate -Subject 'CN=expired' -NotBefore $now.AddDays(-30) -NotAfter $now.AddDays(-1))
+            $untrusted = Start-TestServer -WorkerCount 2 -Certificate (New-TestCertificate -Subject 'CN=untrusted')
+        }
+
+        It 'Reports an expired certificate' {
+            $result = Invoke-HttpUnit -Url $expired.Url -Timeout 15 -Quiet
+            $result.Connected | Should -BeFalse
+            $result.InvalidCert | Should -BeTrue
+            # The certificate is self-signed, so the chain has other errors too.
+            $result.Result.Exception.Message | Should -BeLike 'The remote certificate is invalid because of errors in the certificate chain: *NotTimeValid*'
+            $result.ServerCertificate.Subject | Should -Be 'CN=expired'
+        }
+
+        It 'Reports an untrusted certificate that has not expired' {
+            $result = Invoke-HttpUnit -Url $untrusted.Url -Timeout 15 -Quiet
+            $result.Connected | Should -BeFalse
+            $result.InvalidCert | Should -BeTrue
+            $result.Result.Exception.Message | Should -BeLike '*certificate chain: *UntrustedRoot*'
+            $result.Result.Exception.Message | Should -Not -BeLike '*NotTimeValid*'
+            $result.ServerCertificate.Subject | Should -Be 'CN=untrusted'
+        }
+
+        It 'Accepts an expired certificate with SkipVerify' {
+            $result = Invoke-HttpUnit -Url $expired.Url -SkipVerify -Timeout 15 -Quiet
+            $result.Result | Should -BeNullOrEmpty
+            $result.Connected | Should -BeTrue
+            $result.GotCode | Should -BeTrue
+            $result.InvalidCert | Should -BeFalse
+            $result.ServerCertificate.Subject | Should -Be 'CN=expired'
+        }
+
+        AfterAll {
+            foreach ($item in $expired, $untrusted) { if ($item) { Stop-TestServer $item } }
         }
     }
 
@@ -255,8 +257,6 @@ Describe 'Invoke-HttpUnit offline' {
 }
 
 AfterAll {
-    $listener.Stop()
-    foreach ($worker in $workers) { $worker.Dispose() }
-    $pool.Dispose()
+    Stop-TestServer $server
     Remove-Module httpunitPS
 }
