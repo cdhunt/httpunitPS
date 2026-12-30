@@ -1,6 +1,8 @@
 BeforeAll {
 
     Import-Module "$PSScriptRoot/../publish/HttpUnitPS" -Force
+    . "$PSScriptRoot/TestTelemetry.ps1"
+    $collecting = Start-TestTelemetry
 
 }
 
@@ -175,5 +177,6 @@ Describe 'Invoke-HttpUnit' {
 }
 
 AfterAll {
+    if ($collecting) { Stop-TestTelemetry }
     Remove-Module httpunitPS
 }

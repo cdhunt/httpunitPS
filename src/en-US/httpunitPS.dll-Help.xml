@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <helpItems schema="maml" xmlns="http://msh">
   <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
     <command:details>
@@ -467,6 +467,8 @@
         <maml:para>You can use the common variable _OutVariable_ to save the test results.
 Each TestResult object has a Response property with the raw response from the server.
 For HTTPS tests, the TestResult object will have the ServerCertificate populated with the certificate presented by the server.</maml:para>
+        <maml:para>In PowerShell 7.5 and later, each check emits an OpenTelemetry client span and metrics from the source and meter `httpunitPS`.
+They are only recorded when something collects them, such as the potel module.</maml:para>
       </maml:alert>
     </maml:alertSet>
     <command:examples>
@@ -509,6 +511,10 @@ redirect (10.99.88.77)   OperationTimeout False     False   False   False      F
       <maml:navigationLink>
         <maml:linkText>https://github.com/cdhunt/Import-ConfigData</maml:linkText>
         <maml:uri>https://github.com/cdhunt/Import-ConfigData</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>https://github.com/cdhunt/potel</maml:linkText>
+        <maml:uri>https://github.com/cdhunt/potel</maml:uri>
       </maml:navigationLink>
     </command:relatedLinks>
   </command:command>

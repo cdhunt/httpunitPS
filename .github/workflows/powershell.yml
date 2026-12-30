@@ -120,6 +120,11 @@ jobs:
       - name: Test
         shell: pwsh
         run: ./build.ps1 Test -Prebuilt
+        env:
+          # Optional. Without an endpoint, the telemetry of the tests stays in memory.
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_PROTOCOL: ${{ vars.OTEL_EXPORTER_OTLP_PROTOCOL || 'grpc' }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
 
       - name: Publish Results to Testspace
         run: testspace "[v${{ matrix.pwshv }}]testResults.xml"

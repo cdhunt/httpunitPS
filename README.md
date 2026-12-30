@@ -96,6 +96,43 @@ An optional `IPs` table expands shorthand in `ips`. Each key is a regular expres
 
 This tests `10.0.0.16`, `10.0.0.80`, `10.0.0.17` and `10.0.0.81`. Use `-IPMap` to add or replace entries from the command line.
 
+## Telemetry
+
+Every check emits an OpenTelemetry client span and metrics. Nothing is recorded until something collects them, such as the [potel](https://github.com/cdhunt/potel) module, which needs PowerShell 7.7. The source and the meter are both named `httpunitPS`.
+
+```powershell
+Import-Module potel
+$resource = @{ ServiceName = 'my-checks'; Attribute = @{ 'host.name' = hostname } }
+
+New-TracerProviderBuilder |
+    Add-TracerSource -Name 'httpunitPS' |
+    Add-HttpClientInstrumentation |
+    Add-ResourceConfiguration @resource |
+    Add-ExporterOtlpTrace http://localhost:4317 |
+    Start-Tracer
+
+New-MeterProviderBuilder 'httpunitPS' |
+    Add-ResourceConfiguration @resource |
+    Add-ExporterOtlpTrace http://localhost:4317 |
+    Start-Meter
+
+Invoke-HttpUnit -Path ./tests.toml
+
+Stop-Meter
+Stop-Tracer
+```
+
+| Name | Type | Description |
+|---|---|---|
+| `httpunit GET`, `httpunit tcp`, … | Client span | One check, with its URL, IP address, status code and result. A failed check has the status Error. |
+| `httpunit.checks` | Counter | Number of checks |
+| `httpunit.check.duration` | Histogram, in seconds | Duration of the checks |
+
+The metrics have the tags `httpunit.label`, `httpunit.result` (`pass` or `fail`), `error.type`, `url.scheme`, `server.address` and `server.port`. `error.type` is `timeout`, `invalid_certificate`, `connection`, `status_code`, `text`, `regex` or `headers`.
+
+- `Add-HttpClientInstrumentation` adds a span for the web request inside the span of the check. Use it if the tested server is traced too: the server's spans refer to the request span, which is missing without it. The request span has the status Error for every status code from 400, even if the plan expects it.
+- Credentials and query values in the URL are left out of the span of the check, and so is the content of the response. Labels and paths are included.
+
 ## Differences from httpunit
 
 - The default timeout is 3 seconds, and only the first address in DNS is tested unless `ips` contains `'*'`.
@@ -140,7 +177,7 @@ AFE5D244A8D1194230FF479FE2F897BBCD7A8CB4  CN=COMODO RSA Certi…
 ./build.ps1 Build, Test
 ```
 
-The module is in `publish/httpunitPS`. The build needs PowerShell 7.6 or later and the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 Test -TestShell powershell` runs the tests in Windows PowerShell 5.1. The build uses [bob.builder](https://github.com/cdhunt/bob/blob/main/builder/readme.md), and installs it if it is missing.
+The module is in `publish/httpunitPS`. The build needs PowerShell 7.6 or later and the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. `./build.ps1 Test -TestShell powershell` runs the tests in Windows PowerShell 5.1. In PowerShell 7.7, the tests also collect telemetry with potel, and send it to OTEL_EXPORTER_OTLP_ENDPOINT if that is set. The build uses [bob.builder](https://github.com/cdhunt/bob/blob/main/builder/readme.md), and installs it if it is missing.
 
 ## Changelog and license
 

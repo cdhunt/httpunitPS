@@ -2,6 +2,8 @@
 BeforeAll {
     Import-Module "$PSScriptRoot/../publish/HttpUnitPS" -Force
     . "$PSScriptRoot/TestServer.ps1"
+    . "$PSScriptRoot/TestTelemetry.ps1"
+    $collecting = Start-TestTelemetry
 
     function Get-FreePort {
         $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
@@ -257,6 +259,7 @@ Describe 'Invoke-HttpUnit offline' {
 }
 
 AfterAll {
+    if ($collecting) { Stop-TestTelemetry }
     Stop-TestServer $server
     Remove-Module httpunitPS
 }

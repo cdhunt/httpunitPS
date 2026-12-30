@@ -32,6 +32,13 @@ if (!(Get-Module bob.builder -ListAvailable | Where-Object { $_.Version -ge '1.1
 }
 Import-Module bob.builder -MinimumVersion 1.1 -MaximumVersion 1.999.999
 
+# The telemetry tests collect with potel, which needs PowerShell 7.7
+$shellVersion = [version]::new($PSVersionTable.PSVersion.Major, $PSVersionTable.PSVersion.Minor)
+if ($Target -contains 'Test' -and !$TestShell -and $shellVersion -ge '7.7' -and
+    !(Get-Module potel -ListAvailable | Where-Object { $_.Version -ge '1.0.10' -and $_.Version -lt '2.0' })) {
+    Install-PSResource -Name potel -Version '[1.0.10,2.0)' -Repository PSGallery -TrustRepository
+}
+
 $PSBoundParameters.Remove('Target') | Out-Null
 Invoke-ModuleBuild $Target @PSBoundParameters -Changelog Changelog.md -Settings @{
     # The PowerShell Gallery installs the module to a folder with this name. The manifest name must match
